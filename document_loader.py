@@ -43,26 +43,27 @@ def load_document(file_path):
 
     return documents
 
+if __name__ == "__main__":
 
-pdf_documents = load_document("documents/company_policy.pdf")
-txt_documents = load_document("documents/employee_faq.txt")
+    pdf_documents = load_document("documents/company_policy.pdf")
+    txt_documents = load_document("documents/employee_faq.txt")
 
-all_documents = pdf_documents + txt_documents
-text_splitter=RecursiveCharacterTextSplitter(chunk_size=200,chunk_overlap=30)
-chunks=text_splitter.split_documents(all_documents)
+    all_documents = pdf_documents + txt_documents
+    text_splitter=RecursiveCharacterTextSplitter(chunk_size=200,chunk_overlap=30)
+    chunks=text_splitter.split_documents(all_documents)
 
-print("Total documents loaded:", len(all_documents))
-print("Toal chunks:",len(chunks))
+    print("Total documents loaded:", len(all_documents))
+    print("Toal chunks:",len(chunks))
 
-for index, chunk in enumerate(chunks):
-    chunk.metadata["chunk_index"] = index
+    for index, chunk in enumerate(chunks):
+        chunk.metadata["chunk_index"] = index
 
-    print(f"\n--- Chunk {index + 1} ---")
-    print("Content:", chunk.page_content)
-    print("Length:", len(chunk.page_content))
-    print("Chunk ID:", index)
-    print("Source:", chunk.metadata["source"])
-    print("Metadata:", chunk.metadata)
+        print(f"\n--- Chunk {index + 1} ---")
+        print("Content:", chunk.page_content)
+        print("Length:", len(chunk.page_content))
+        print("Chunk ID:", index)
+        print("Source:", chunk.metadata["source"])
+        print("Metadata:", chunk.metadata)
 # from pathlib import Path
 # from pypdf import PdfReader
 # from langchain_core.documents import Document
