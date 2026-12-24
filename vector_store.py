@@ -23,8 +23,15 @@ embeddings = GoogleGenerativeAIEmbeddings(
 
 def create_vector_store():
     # Load documents
-    pdf_documents = load_document("documents/company_policy.pdf")
-    txt_documents = load_document("documents/employee_faq.txt")
+    pdf_documents = load_document(
+        "documents/company_policy.pdf",
+        user_id="user_a"
+    )
+
+    txt_documents = load_document(
+        "documents/employee_faq.txt",
+        user_id="user_b"
+    )
 
     all_documents = pdf_documents + txt_documents
 
@@ -43,7 +50,7 @@ def create_vector_store():
     vector_store = Chroma.from_documents(
         documents=chunks,
         embedding=embeddings,
-        collection_name="ai_knowledge_assistant",
+        collection_name="ai_knowledge_assistant_users",
         persist_directory="vector_store"
     )
 
@@ -53,34 +60,48 @@ def create_vector_store():
 
 
 def load_vector_store():
-    # Connect to existing ChromaDB
     vector_store = Chroma(
-        collection_name="ai_knowledge_assistant",
+        collection_name="ai_knowledge_assistant_users",
         embedding_function=embeddings,
         persist_directory="vector_store"
     )
 
     return vector_store
 
-
 if __name__ == "__main__":
 
-    # Load existing vector database
-    vector_store=load_vector_store()
-    # vector_store = create_vector_store()
+    # Delete only the new user-specific collection
+    vector_store = load_vector_store()
+    vector_store.delete_collection()
 
-    print("Total vectors stored:", vector_store._collection.count())
+    print("Old user-specific collection deleted.")
 
-    results = vector_store.similarity_search_with_score(
-    query="How many days can employees work from home?",
-    k=3
-)
+    # Recreate it with the 9 correctly tagged chunks
+    vector_store = create_vector_store()
+
+    print(
+        "Final vector count:",
+        vector_store._collection.count()
+    )
+# if __name__ == "__main__":
+
+#     vector_store = create_vector_store()
+
+#     print(
+#         "Total vectors stored:",
+#         vector_store._collection.count()
+#     )
+
+#     # results = vector_store.similarity_search_with_score(
+#     # query="How many days can employees work from home?",
+#     # k=3
+# # )
 
 
 
-    for doc, score in results:
-        print("Content:", doc.page_content)
-        print("Distance:", score)
+#     # for doc, score in results:
+#     #     print("Content:", doc.page_content)
+#     #     print("Distance:", score)
     # threshold = 0.60
     # for doc, score  in results:
     #     print("\nRetrieved Answer Context:", doc.page_content)

@@ -23,12 +23,13 @@ FALLBACK_MESSAGE = (
 )
 
 
-def retrieve_relevant_documents(query):
+def retrieve_relevant_documents(query,user_id):
     vector_store = load_vector_store()
 
     results = vector_store.similarity_search_with_score(
         query=query,
-        k=3
+        k=3,
+        filter={"user_id":user_id}
     )
 
     relevant_docs = []
@@ -96,16 +97,17 @@ def generate_answer(data):
     })
 
     return response.content
-
-
 def create_rag_chain():
 
     parallel_chain = RunnableParallel(
         {
             "context": RunnableLambda(
-                retrieve_relevant_documents
+                lambda data: retrieve_relevant_documents(
+                    data["question"],
+                    data["user_id"]
+                )
             ),
-            "question": RunnablePassthrough()
+            "question": lambda data: data["question"]
         }
     )
 
@@ -117,6 +119,26 @@ def create_rag_chain():
     )
 
     return rag_chain
+
+# def create_rag_chain():
+
+#     parallel_chain = RunnableParallel(
+#         {
+#             "context": RunnableLambda(
+#                 retrieve_relevant_documents
+#             ),
+#             "question": RunnablePassthrough()
+#         }
+#     )
+
+#     rag_chain = (
+#         parallel_chain
+#         | RunnablePassthrough.assign(
+#             answer=RunnableLambda(generate_answer)
+#         )
+#     )
+
+#     return rag_chain
 
 
 if __name__ == "__main__":

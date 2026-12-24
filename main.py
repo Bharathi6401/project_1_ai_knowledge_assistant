@@ -1,7 +1,27 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Depends, HTTPException
 from pydantic import BaseModel, Field, field_validator
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from rag_pipeline import create_rag_chain
 app=FastAPI()
+security = HTTPBearer()
+users = {
+    "token_user_a": "user_a",
+    "token_user_b": "user_b"
+}
+def get_current_user(
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    token = credentials.credentials
+
+    user_id = users.get(token)
+
+    if not user_id:
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid authentication token"
+        )
+
+    return user_id
 
 rag_chain = create_rag_chain()
 class QuestionRequest(BaseModel):
@@ -15,8 +35,11 @@ class QuestionRequest(BaseModel):
         return value.strip()
 
 @app.post("/ask")
-def ask_question(request: QuestionRequest):
-    result = rag_chain.invoke(request.question)
+def ask_question(request: QuestionRequest, current_user: str =Depends(get_current_user)):
+    result = rag_chain.invoke({
+    "question": request.question,
+    "user_id": current_user
+})
 
     sources = []
     seen_sources = set()

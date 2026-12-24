@@ -5,7 +5,7 @@ from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 
-def load_document(file_path):
+def load_document(file_path,user_id):
     file_path = Path(file_path)
 
     documents = []
@@ -21,7 +21,8 @@ def load_document(file_path):
                     page_content=text,
                     metadata={
                         "source": str(file_path),
-                        "page": page_number
+                        "page": page_number,
+                        "user_id":user_id
                     }
                 )
             )
@@ -33,7 +34,8 @@ def load_document(file_path):
             Document(
                 page_content=text,
                 metadata={
-                    "source": str(file_path)
+                    "source": str(file_path),
+                    "user_id":user_id
                 }
             )
         )
@@ -45,9 +47,15 @@ def load_document(file_path):
 
 if __name__ == "__main__":
 
-    pdf_documents = load_document("documents/company_policy.pdf")
-    txt_documents = load_document("documents/employee_faq.txt")
+    pdf_documents = load_document(
+        "documents/company_policy.pdf",
+        user_id="user_a"
+    )
 
+    txt_documents = load_document(
+        "documents/employee_faq.txt",
+        user_id="user_b"
+    )
     all_documents = pdf_documents + txt_documents
     text_splitter=RecursiveCharacterTextSplitter(chunk_size=200,chunk_overlap=30)
     chunks=text_splitter.split_documents(all_documents)
