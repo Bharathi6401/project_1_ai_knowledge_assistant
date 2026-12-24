@@ -66,19 +66,27 @@ def load_vector_store():
 if __name__ == "__main__":
 
     # Load existing vector database
-    vector_store = load_vector_store()
+    vector_store=load_vector_store()
+    # vector_store = create_vector_store()
 
     print("Total vectors stored:", vector_store._collection.count())
 
-    results = vector_store.similarity_search(
-        query="How many days can employees work from home?",
-        k=3
-    )
+    results = vector_store.similarity_search_with_score(
+    query="How many days can employees work from home?",
+    k=3
+)
 
-    for doc in results:
-        print("\nRetrieved Answer Context:", doc.page_content)
-        print("Source:", doc.metadata["source"])
-        print("Page:", doc.metadata["page"])
+
+
+    for doc, score in results:
+        print("Content:", doc.page_content)
+        print("Distance:", score)
+    # threshold = 0.60
+    # for doc, score  in results:
+    #     print("\nRetrieved Answer Context:", doc.page_content)
+    #     print("Source:", doc.metadata["source"])
+    #     print("Page:", doc.metadata["page"])
+    #     print("Score:",score)
         
 # import os
 # from dotenv import load_dotenv
